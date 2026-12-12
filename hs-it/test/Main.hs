@@ -549,6 +549,7 @@ testHttpDocumentDeserialization state = HUnit.TestCase $ do
           ( Aeson.object
               [ "item" Aeson..= expectedCoffeeItem,
                 "customization" Aeson..= expectedCustomization,
+                "sparseItems" Aeson..= [Nothing, Just expectedCoffeeItem, Nothing],
                 "time" Aeson..= T.decodeUtf8 dateString
               ]
               & Aeson.encode
@@ -562,6 +563,7 @@ testHttpDocumentDeserialization state = HUnit.TestCase $ do
         TestHttpDocumentDeserializationOutput.setOutputprefixheaders (Just expectedOutputPrefixHeaders)
         TestHttpDocumentDeserializationOutput.setTime (Just expectedTimeValue)
         TestHttpDocumentDeserializationOutput.setItem (Just expectedCoffeeItem)
+        TestHttpDocumentDeserializationOutput.setSparseitems [Nothing, Just expectedCoffeeItem, Nothing]
         TestHttpDocumentDeserializationOutput.setCustomization (Just expectedCustomization)
 
   _ <- Stm.atomically $ Stm.writeTMVar (res state) mockResponse

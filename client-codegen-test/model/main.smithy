@@ -88,6 +88,11 @@ list CoffeeItems {
     member: CoffeeItem
 }
 
+@sparse
+list SparseCoffeeItems {
+    member: CoffeeItem
+}
+
 list StringList {
     member: String
 }
@@ -332,6 +337,9 @@ operation TestHttpDocumentDeserialization {
         outputPrefixHeaders: MapOfString
 
         item: CoffeeItem
+
+        @required
+        sparseItems: SparseCoffeeItems
 
         customization: CoffeeCustomization
 
