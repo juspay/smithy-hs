@@ -6,13 +6,11 @@ import software.amazon.smithy.codegen.core.SymbolProvider
 import software.amazon.smithy.model.Model
 import software.amazon.smithy.model.shapes.*
 import software.amazon.smithy.model.traits.RequiredTrait
+import software.amazon.smithy.model.traits.SparseTrait
 import software.amazon.smithy.model.traits.TimestampFormatTrait
 import software.amazon.smithy.model.traits.Trait
 import java.util.logging.Logger
 import kotlin.jvm.optionals.getOrNull
-
-// TODO
-// Handle sparse lists.
 
 fun <T : Shape> T.toSymbolBuilder(): Symbol.Builder =
     Symbol.builder().name(this.toShapeId().name)
@@ -179,7 +177,10 @@ class HaskellSymbolProvider(
             .projectNamespace("$namespace.Model.$name").build()
     }
 
-    override fun listShape(shape: ListShape): Symbol =
-        Symbol.builder().putProperty(SymbolProperties.IS_PRIMITIVE, false)
-            .name("[]").addReference(shape.member.accept(this)).build()
+    override fun listShape(shape: ListShape): Symbol {
+        val member = shape.member.accept(this)
+        val element = if (shape.hasTrait(SparseTrait.ID)) member.toMaybe() else member
+        return Symbol.builder().putProperty(SymbolProperties.IS_PRIMITIVE, false)
+            .name("[]").addReference(element).build()
+    }
 }

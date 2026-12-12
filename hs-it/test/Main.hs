@@ -525,6 +525,7 @@ testHttpDocumentDeserialization state = HUnit.TestCase $ do
         CoffeeItem.setCreatedat expectedTimeValue
 
       expectedCustomization = CoffeeCustomization.Temperature TemperaturePreference.HOT
+      expectedSparseItems = replicate 69 Nothing ++ [Just expectedCoffeeItem] ++ replicate 30 Nothing
 
       expectedRequest =
         RequestInternal
@@ -549,6 +550,7 @@ testHttpDocumentDeserialization state = HUnit.TestCase $ do
           ( Aeson.object
               [ "item" Aeson..= expectedCoffeeItem,
                 "customization" Aeson..= expectedCustomization,
+                "sparseItems" Aeson..= expectedSparseItems,
                 "time" Aeson..= T.decodeUtf8 dateString
               ]
               & Aeson.encode
@@ -562,6 +564,7 @@ testHttpDocumentDeserialization state = HUnit.TestCase $ do
         TestHttpDocumentDeserializationOutput.setOutputprefixheaders (Just expectedOutputPrefixHeaders)
         TestHttpDocumentDeserializationOutput.setTime (Just expectedTimeValue)
         TestHttpDocumentDeserializationOutput.setItem (Just expectedCoffeeItem)
+        TestHttpDocumentDeserializationOutput.setSparseitems expectedSparseItems
         TestHttpDocumentDeserializationOutput.setCustomization (Just expectedCustomization)
 
   _ <- Stm.atomically $ Stm.writeTMVar (res state) mockResponse
